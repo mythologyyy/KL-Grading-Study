@@ -1,6 +1,5 @@
 from core.config import GRADE_SEEDS, RANDOM_SEEDS, SHARED_SEEDS
 from pathlib import Path
-from zipfile import ZipFile
 import numpy as np, pandas as pd, torch, json, copy, re, sys
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score, confusion_matrix
@@ -9,8 +8,7 @@ from core.config import DATA_ROOT as out
 torch.set_num_threads(3)
 torch.backends.cudnn.deterministic = True
 split = ('train', 'val', 'test')
-with ZipFile(out / 'code1.zip') as z:
-    data = pd.read_csv(z.open('code1/UA.csv'))
+data = pd.read_csv(out / 'UA.csv')
 fields = [k for k in data if k != 'OP']
 nine = 'Age BMI L1.4T FNT Ca P URIC CREA BUN'.split()
 df = data.dropna(subset=nine + ['OP']).reset_index(drop=True)

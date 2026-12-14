@@ -2,13 +2,11 @@ from core.config import ENCODER_SEED, BASELINE_SEED, BOOTSTRAP_SEED, RANDOM_SEED
 if __name__ == '__main__':
     'Cache frozen features for the revision.'
     import csv
-    import io
     import json
     import os
     import random
     import sys
     from pathlib import Path
-    from zipfile import ZipFile
     import numpy as np
     from PIL import Image
     import torch
@@ -41,20 +39,18 @@ if __name__ == '__main__':
     clahe = cv2.createCLAHE(2.0, (8, 8))
     kernel = np.array([[-1, -1, -1], [-1, 9, -1], [-1, -1, -1]])
     aug = T.Compose([T.RandomHorizontalFlip(), T.RandomRotation(15), T.RandomAffine(0, scale=(0.9, 1.1))])
-    with ZipFile(root / 'code2.zip') as z:
-        for s in ('train', 'val', 'test'):
-            tab = out / 'lists' / (s + '.csv')
-            with tab.open(encoding='utf-8-sig') as f:
-                rows[s] = list(csv.DictReader(f))
-            ims = []
-            for row in rows[s]:
-                path = row['image_path']
-                arr = np.asarray(Image.open(io.BytesIO(z.read('code2/knee-osteoarthritis-dataset-with-severity/' + s + '/' + path))).convert('L'))
-                arr = np.clip(arr.astype(float) - 0.5 * cv2.Laplacian(arr, cv2.CV_64F), 0, 255).astype('uint8')
-                ims.append(clahe.apply(cv2.GaussianBlur(cv2.filter2D(arr, -1, kernel), (3, 3), 0)))
-            images[s] = np.stack(ims)
-            labels[s] = np.array([int(r['label']) for r in rows[s]])
-
+    for s in ('train', 'val', 'test'):
+        tab = out / 'lists' / (s + '.csv')
+        with tab.open(encoding='utf-8-sig') as f:
+            rows[s] = list(csv.DictReader(f))
+        ims = []
+        for row in rows[s]:
+            path = row['image_path']
+            arr = np.asarray(Image.open(root / 'images' / s / path).convert('L'))
+            arr = np.clip(arr.astype(float) - 0.5 * cv2.Laplacian(arr, cv2.CV_64F), 0, 255).astype('uint8')
+            ims.append(clahe.apply(cv2.GaussianBlur(cv2.filter2D(arr, -1, kernel), (3, 3), 0)))
+        images[s] = np.stack(ims)
+        labels[s] = np.array([int(r['label']) for r in rows[s]])
     def data(s, ix):
         a = images[s][ix]
         x = torch.from_numpy(a).cuda().float()[:, None] / 255

@@ -33,7 +33,6 @@ ENCODER_SEED, BASELINE_SEED, BOOTSTRAP_SEED = (694685174, 225243992, 788897431)
 
 if os.getenv('KL_LEGACY') == '1':
     ENCODER_SEED = BASELINE_SEED = 42
-    BOOTSTRAP_SEED = 20261124
     TRAIN_SEEDS = list(range(42, 47))
     GRADE_SEEDS, RANDOM_SEEDS, SHARED_SEEDS = [
         [[base + 100 * i + j for j in range(3)] for i in range(5)]
