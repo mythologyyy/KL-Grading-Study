@@ -8,10 +8,9 @@ Grade-conditioned sampling deliberately uses the reference grade at test time. T
 
 Use Python 3.14 and a CUDA GPU with bfloat16 support. Install the matching CUDA build of PyTorch and torchvision, then run `python -m pip install -r requirements.txt`.
 
-Supply authorized local inputs under the repository root. The repository contains no data, predictions, results or model weights.
+Place the authorized inputs in the project root or set `KL_ROOT` to a private working directory.
 
-- code2.zip containing code2/knee-osteoarthritis-dataset-with-severity/{train,val,test}/{grade}/{ID}{L or R}.png
-- code1.zip containing code1/UA.csv with the original field order and OP column
+- `code1.zip` and `code2.zip`
 - lists/train.csv, lists/val.csv and lists/test.csv with image_path (grade/filename.png) and label (0 to 4). Keep both sides of an ID in one split.
 - GCViT_best.pth from local training or an authorized checkpoint
 
